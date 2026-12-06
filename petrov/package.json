@@ -1,0 +1,28 @@
+{
+  "name": "petrov-multik",
+  "private": true,
+  "description": "Мультик-шортс: плоские нарисованные герои в 3D-мире, всё кодом (three.js внутри Remotion). Пример: «Башня на металлолом».",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "golos": "node --env-file=.env golos.mjs",
+    "zvuk": "node zvuk.mjs",
+    "kadr": "remotion still src/index.ts Petrov out/kadr.png --gl=angle",
+    "list": "node list.mjs",
+    "video": "remotion render src/index.ts Petrov out/multik.mp4 --gl=angle --crf=14 --image-format=png --color-space=bt709"
+  },
+  "dependencies": {
+    "@react-three/fiber": "9.4.0",
+    "@remotion/cli": "4.0.483",
+    "@remotion/google-fonts": "4.0.483",
+    "@remotion/three": "4.0.483",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "remotion": "4.0.483",
+    "three": "0.181.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.7",
+    "@types/three": "0.181.0",
+    "typescript": "5.9.3"
+  }
+}
