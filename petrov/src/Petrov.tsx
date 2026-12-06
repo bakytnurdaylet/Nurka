@@ -1008,7 +1008,7 @@ const screenAt = (f: number): ScreenMode => {
 const SW = 512;
 const SH = 420;
 const drawScreen = (g: CanvasRenderingContext2D, st: ScreenMode, f: number) => {
-  const blink = Math.sin(f * 0.5) > 0;
+  const blink = Math.sin(f * 0.13) > 0.35; // медленное мигание: раз в ~1,6 с, а не стробоскоп
   g.clearRect(0, 0, SW, SH);
   const font = (px: number) => `900 ${px}px ${fontFamily}`;
   g.textAlign = "center";
@@ -1020,7 +1020,7 @@ const drawScreen = (g: CanvasRenderingContext2D, st: ScreenMode, f: number) => {
     g.fillStyle = "#ffb02e";
     g.beginPath();
     g.moveTo(-9, 30);
-    g.lineTo(0, 62 + 12 * Math.sin(f * 0.8 + x));
+    g.lineTo(0, 62 + 6 * Math.sin(f * 0.25 + x));
     g.lineTo(9, 30);
     g.fill();
     g.fillStyle = "#f2f2f2";
@@ -1131,7 +1131,7 @@ const drawScreen = (g: CanvasRenderingContext2D, st: ScreenMode, f: number) => {
     g.fillText("БЛИКИ НА ОБЛАКАХ", 256, 398);
   } else {
     // тревога: красный фон, мигающая надпись и ракеты
-    const pulse = 0.5 + 0.5 * Math.sin(f * 0.5);
+    const pulse = 0.5 + 0.5 * Math.sin(f * 0.13);
     g.fillStyle = st.mode === "alarm" ? `rgb(${120 + 80 * pulse},10,10)` : "#2a0c0c";
     g.fillRect(0, 0, SW, SH);
     g.strokeStyle = "rgba(255,80,60,0.35)";
@@ -1262,7 +1262,7 @@ const Bunker: React.FC<{ frame: number; mood: Mood }> = ({ frame, mood }) => {
   const wall = useMemo(() => wallTex(), []);
   const banner = useMemo(() => bannerTex(), []);
   const glow = useMemo(() => glowTex2(), []);
-  const pulse = 0.55 + 0.45 * Math.sin(frame * 0.5);
+  const pulse = 0.8 + 0.2 * Math.sin(frame * 0.13);
   const alarm = mood.alarm * pulse;
   const mon = new THREE.Color("#3dff9a").lerp(new THREE.Color("#ff4a3a"), Math.min(1, mood.alarm * 1.4)).getStyle();
   return (
