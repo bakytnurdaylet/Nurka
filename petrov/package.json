@@ -8,7 +8,7 @@
     "zvuk": "node zvuk.mjs",
     "kadr": "remotion still src/index.ts Petrov out/kadr.png --gl=angle",
     "list": "node list.mjs",
-    "video": "remotion render src/index.ts Petrov out/multik.mp4 --gl=angle --crf=14 --image-format=png --color-space=bt709"
+    "video": "remotion render src/index.ts Petrov out/multik.mp4 --gl=angle --crf=16 --image-format=jpeg --jpeg-quality=95 --color-space=bt709"
   },
   "dependencies": {
     "@react-three/fiber": "9.4.0",

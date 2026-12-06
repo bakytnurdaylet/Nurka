@@ -1470,7 +1470,7 @@ export const Petrov: React.FC = () => {
       <AbsoluteFill style={{ background: "radial-gradient(ellipse 75% 60% at 50% 48%, rgba(0,0,0,0) 62%, rgba(10,6,20,0.38) 100%)" }} />
       <Captions frame={vf} />
       <AbsoluteFill style={{ background: "#ffffff", opacity: flashAt(frame) }} />
-      {/* звук (голос и музыка одной дорожкой) подключается после npm run golos и npm run zvuk */}
+      <Audio src={staticFile("zvuk.mp3")} />
     </AbsoluteFill>
   );
 };
