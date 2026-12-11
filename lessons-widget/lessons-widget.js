@@ -8,23 +8,30 @@ const THEME_COLOR = "red";       // red, pink, orange, cyan, blue, green, purple
 
 // --- ЗВОНКИ: [начало, конец] ---
 const BELLS = [
-  ["08:30", "09:15"],
-  ["09:25", "10:10"],
-  ["10:25", "11:10"],
-  ["11:25", "12:10"],
-  ["12:25", "13:10"],
-  ["13:20", "14:05"],
-  ["14:15", "15:00"],
+  ["08:00", "08:40"],
+  ["08:45", "09:25"],
+  ["09:30", "10:10"],
+  ["10:25", "11:05"], // перемена 15 минут
+  ["11:10", "11:50"],
+  ["11:55", "12:35"],
+  ["12:40", "13:20"],
+  ["13:25", "14:05"],
 ];
 
 // --- РАСПИСАНИЕ: день недели (1=Пн … 5=Пт) -> [[Название урока, кабинет], ...] ---
 const SCHEDULE = {
-  1: [["Рус.яз", 4], ["Матем.", 25], ["Ин.яз", 26], ["Лит-ра", 4], ["Истор.", 8], ["Гориз.", 4], ["ИЗО (м)", 6]],
-  2: [["Матем.", 25], ["Физика", 12], ["Рус.яз", 4], ["Биол.", 14], ["Лит-ра", 4], ["Ин.яз", 26]],
-  3: [["Истор.", 8], ["Матем.", 25], ["Хим.", 13], ["Рус.яз", 4], ["Физ-ра", 1]],
-  4: [["Ин.яз", 26], ["Лит-ра", 4], ["Матем.", 25], ["Геогр.", 9], ["Информ.", 20], ["ИЗО (м)", 6]],
-  5: [["Рус.яз", 4], ["Физика", 12], ["Матем.", 25], ["Истор.", 8], ["Гориз.", 4]],
+  1: [["Шетел тілі", "11/12"], ["География", 14], ["Қазақ тілі", 8], ["Орыс тілі мен әдеб.", 13],
+      ["Алгебра және анализ", 20], ["Дене шынықтыру", "спортзал"], ["Дене шынықтыру", "спортзал"], ["Сынып сағаты", 8]],
+  2: [["Геометрия", 20], ["Информатика", "4а/5"], ["Шетел тілі", "11/12"], ["Химия", 18],
+      ["БӘД", 8], ["Қазақстан тарихы", 10], ["Медицина негіздері", 17]],
+  3: [["Орыс тілі мен әдеб.", 13], ["Алгебра және анализ", 20], ["Биология", 15], ["Қазақ әдебиеті", 8],
+      ["Физика", 6], ["География", 14], ["Дүниежүзі тарихы", 10]],
+  4: [["Химия", 18], ["Қазақ әдебиеті", 8], ["Физика", 6], ["Құқық негіздері", 10],
+      ["Алгебра және анализ", 20], ["Шетел тілі", "11/12"], ["ФҚЕШ", 3], ["Заң мен Тәртіп", 10]],
+  5: [["Алгебра және анализ", 20], ["Информатика", "4а/5"], ["Қазақстан тарихы", 10],
+      ["Биология", 16], ["Дене шынықтыру", "спортзал"], ["Геометрия", 20]],
 };
+const DAY_NAMES = ["Жексенбі", "Дүйсенбі", "Сейсенбі", "Сәрсенбі", "Бейсенбі", "Жұма", "Сенбі"];
 
 // --- ЦВЕТА ПОД ТЕМУ ---
 const ACCENTS = {
@@ -101,7 +108,7 @@ function drawRing(size, pct, text) {
 // --- ВИДЖЕТ ---
 const w = new ListWidget();
 w.backgroundColor = BG_COLOR;
-w.setPadding(12, 16, 12, 16);
+w.setPadding(10, 14, 10, 14);
 w.refreshAfterDate = new Date(Date.now() + 60 * 1000); // обновление раз в минуту
 
 const row = w.addStack();
@@ -110,18 +117,20 @@ row.layoutHorizontally();
 // левая колонка
 const left = row.addStack();
 left.layoutVertically();
-left.size = new Size(150, 0);
+left.size = new Size(140, 0);
 
+const dayT = left.addText(DAY_NAMES[day].toUpperCase());
+dayT.font = Font.boldSystemFont(9); dayT.textColor = TEXT_DIM;
 const head = left.addStack();
-const t1 = head.addText(room !== "" ? `каб. ${room}  ` : "");
+const t1 = head.addText(room !== "" ? (isNaN(room) ? `${room}  ` : `каб. ${room}  `) : "");
 t1.font = Font.systemFont(11); t1.textColor = TEXT_DIM;
 const t2 = head.addText(label);
 t2.font = Font.boldSystemFont(11); t2.textColor = ACCENT;
 
 left.addSpacer(2);
 const ttl = left.addText(title);
-ttl.font = Font.boldSystemFont(22); ttl.textColor = TEXT_MAIN;
-ttl.minimumScaleFactor = 0.6; ttl.lineLimit = 1;
+ttl.font = Font.boldSystemFont(20); ttl.textColor = TEXT_MAIN;
+ttl.minimumScaleFactor = 0.5; ttl.lineLimit = 2;
 
 left.addSpacer();
 const bottom = left.addStack();
@@ -141,15 +150,15 @@ row.addSpacer();
 // правая колонка: список уроков
 const right = row.addStack();
 right.layoutVertically();
-right.size = new Size(130, 0);
+right.size = new Size(150, 0);
 lessons.forEach(([name, cab], i) => {
   const isCur = i === current;
   const isPast = nowMin >= toMin(BELLS[i][1]);
   const line = right.addText(`${i + 1}. ${name} (${cab})`);
-  line.font = isCur ? Font.boldSystemFont(12) : Font.systemFont(11);
+  line.font = isCur ? Font.boldSystemFont(10) : Font.systemFont(10);
   line.textColor = isCur ? ACCENT : isPast ? TEXT_PAST : TEXT_DIM;
   line.lineLimit = 1;
-  right.addSpacer(2);
+  right.addSpacer(1);
 });
 
 if (config.runsInWidget) Script.setWidget(w);
