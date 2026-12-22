@@ -1,10 +1,11 @@
-"""3D-анимация пистолета. python scene.py OUT [--w 1080] [--spp 24] [--frames 0,30,60 | --part i/n] [--fps 30]
+"""3D-анимация пистолета. python scene.py OUT [--w 1080] [--spp 24] [--frames 0,30,60 | --part i/n] [--fps 30] [--device auto|gpu|cpu]
 Ось X — к дулу, Z — вверх, камера со стороны -Y. Упрощённая учебная схема, размеры условные."""
 import bpy, bmesh, math, json, os, sys, argparse
 from mathutils import Vector, Matrix
 from bpy_extras.object_utils import world_to_camera_view
 ap=argparse.ArgumentParser();ap.add_argument('out');ap.add_argument('--w',type=int,default=1080);ap.add_argument('--spp',type=int,default=24)
 ap.add_argument('--frames');ap.add_argument('--part',default='0/1');ap.add_argument('--fps',type=int,default=30);ap.add_argument('--labels',action='store_true')
+ap.add_argument('--device',choices=('auto','gpu','cpu'),default='auto')
 A=ap.parse_args();DUR=20.6
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene;col=sc.collection
@@ -323,7 +324,22 @@ def anchors():
     for k,p in P.items():c=world_to_camera_view(sc,camO,p);out[k]=[round(c.x,4),round(1-c.y,4)]
     return out
 
-sc.render.engine='CYCLES';cy=sc.cycles;cy.device='CPU';cy.samples=A.spp;cy.use_adaptive_sampling=True;cy.adaptive_threshold=.03;cy.use_denoising=True;cy.denoiser='OPENIMAGEDENOISE';cy.denoising_prefilter='FAST'
+sc.render.engine='CYCLES';cy=sc.cycles;cy.samples=A.spp;cy.use_adaptive_sampling=True;cy.adaptive_threshold=.03;cy.use_denoising=True;cy.denoiser='OPENIMAGEDENOISE';cy.denoising_prefilter='FAST'
+def pick_gpu():
+    # auto: видеокарта, если есть, иначе процессор; gpu: без видеокарты — ошибка
+    if A.device=='cpu':return None
+    pr=bpy.context.preferences.addons['cycles'].preferences
+    for b in ('OPTIX','CUDA','HIP','ONEAPI','METAL'):
+        try:pr.compute_device_type=b
+        except TypeError:continue # этой платформой не поддерживается
+        pr.refresh_devices();g=[d for d in pr.devices if d.type==b]
+        if g:
+            for d in pr.devices:d.use=d.type==b
+            return b+': '+', '.join(d.name for d in g)
+    if A.device=='gpu':sys.exit('Видеокарта для Cycles не найдена: обновите драйвер или запустите с --device cpu')
+gpu=None if A.labels else pick_gpu()
+cy.device='GPU' if gpu else 'CPU';cy.denoising_use_gpu=bool(gpu)
+if not A.labels:print('DEVICE',gpu or 'CPU',flush=True)
 cy.max_bounces=5;cy.diffuse_bounces=2;cy.glossy_bounces=3;cy.transparent_max_bounces=6;cy.caustics_reflective=False;cy.caustics_refractive=False;cy.sample_clamp_indirect=4
 sc.render.use_persistent_data=True;sc.render.resolution_x=A.w;sc.render.resolution_y=A.w*16//9;sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';sc.view_settings.exposure=.5
 sc.render.image_settings.file_format='JPEG';sc.render.image_settings.quality=95
